@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}M &amp;M Spa, Salon &amp; Barbershop{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'salon/styles.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{% url 'index' %}" aria-label="M &M Spa, Salon & Barbershop home">
+      <span class="brand-mark">M&amp;M</span>
+      <span>Spa, Salon &amp; Barbershop</span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="{% url 'index' %}">Home</a>
+      <a href="{% url 'about' %}">About Us</a>
+      <a href="{% url 'services' %}">Services</a>
+      <a href="{% url 'contact' %}">Contact</a>
+      {% if request.user.is_authenticated %}
+        {% if request.user.is_staff %}
+          <a href="{% url 'staff_dashboard' %}">Staff</a>
+        {% endif %}
+        <a href="{% url 'logout' %}">Logout</a>
+      {% else %}
+        <a href="{% url 'login' %}">Login</a>
+        <a href="{% url 'register' %}">Register</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <p>&copy; 2026 M &amp;M Spa, Salon &amp; Barbershop. All rights reserved.</p>
+    <div>
+      <a href="tel:+254759862023">+254 759 862 023</a>
+      <span>Uthiru, off Waiyaki Way, Nairobi, Kenya</span>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="{% static 'salon/app.js' %}"></script>
+</body>
+</html>

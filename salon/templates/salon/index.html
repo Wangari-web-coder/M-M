@@ -1,0 +1,49 @@
+{% extends "salon/base.html" %}
+
+{% block title %}M &amp;M Spa, Salon &amp; Barbershop | Home{% endblock %}
+
+{% block content %}
+  <section class="hero" id="home" aria-label="M &M Spa, Salon & Barbershop introduction">
+    <div class="hero-content">
+      <p class="eyebrow">Spa, salon, and barbershop in Uthiru</p>
+      <h1>M &amp;M Spa, Salon &amp; Barbershop</h1>
+      <p class="hero-copy">Fresh cuts, barber grooming, silk presses, color, facials, nails, massage, and bridal prep in Nairobi, Kenya.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="{% url 'contact' %}">Book an appointment</a>
+        <a class="button secondary" href="{% url 'services' %}">View services</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="intro-band" aria-label="Salon highlights">
+    <div><strong>Open today</strong><span>9:00 AM - 7:00 PM</span></div>
+    <div><strong>Location</strong><span>Uthiru, off Waiyaki Way</span></div>
+    <div><strong>Call</strong><span>+254 759 862 023</span></div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <p class="eyebrow">Featured services</p>
+      <h2>Everything for a polished day</h2>
+    </div>
+    <div class="service-grid">
+      {% for service in services %}
+        <article class="service-card">
+          <img src="{{ service.image }}" alt="{{ service.alt }}">
+          <div>
+            <h3>{{ service.name }}</h3>
+            <p>{{ service.description }}</p>
+            <span>{{ service.price }}</span>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="gallery" aria-label="Salon gallery">
+    <img src="https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=900&q=80" alt="Modern salon chairs and mirrors">
+    <img src="https://images.unsplash.com/photo-1633681926022-84c23e8cb2d6?auto=format&fit=crop&w=900&q=80" alt="Hair styling tools arranged at a salon station">
+    <img src="https://images.unsplash.com/photo-1607006483224-78b8b66e2c2f?auto=format&fit=crop&w=900&q=80" alt="Spa towels and candles">
+    <img src="https://images.unsplash.com/photo-1596178060671-7a80dc8059ea?auto=format&fit=crop&w=900&q=80" alt="Nail polish bottles on a manicure table">
+  </section>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "salon/base.html" %}
+
+{% block title %}M &amp;M Spa, Salon &amp; Barbershop | Contact{% endblock %}
+
+{% block content %}
+  <section class="page-hero contact-hero">
+    <div>
+      <p class="eyebrow">Contact</p>
+      <h1>Book your next visit.</h1>
+      <p>Send an appointment request and the salon will confirm your time by phone.</p>
+    </div>
+  </section>
+
+  <section class="booking" id="booking">
+    <div class="booking-copy">
+      <p class="eyebrow">Appointments</p>
+      <h2>Request a booking</h2>
+      <p>Call us, email us, or use the appointment form.</p>
+      <div class="contact-list">
+        <a href="tel:+254759862023">+254 759 862 023</a>
+        <span>Uthiru, off Waiyaki Way</span>
+        <span>Nairobi, Kenya</span>
+      </div>
+    </div>
+    <div id="bookingApp" data-csrf-token="{{ csrf_token }}"></div>
+  </section>
+
+  <section class="contact-message-section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Message us</p>
+        <h2>Send a direct message</h2>
+      </div>
+    </div>
+    <form class="contact-message-form" method="post" novalidate>
+      {% csrf_token %}
+      {% if contact_success %}
+        <p class="success-message">Thank you. Your message has been sent.</p>
+      {% endif %}
+      <label>
+        Full name
+        {{ contact_form.full_name }}
+        {{ contact_form.full_name.errors }}
+      </label>
+      <label>
+        Email address
+        {{ contact_form.email }}
+        {{ contact_form.email.errors }}
+      </label>
+      <label class="wide-field">
+        Message
+        {{ contact_form.message }}
+        {{ contact_form.message.errors }}
+      </label>
+      <button class="button primary" type="submit">Send message</button>
+    </form>
+  </section>
+
+  <section class="map-section" aria-label="Map showing Uthiru, Nairobi, Kenya">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Find us</p>
+        <h2>Uthiru, off Waiyaki Way</h2>
+      </div>
+      <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Uthiru%2C%20Nairobi%2C%20Kenya" target="_blank" rel="noopener">Open in Google Maps</a>
+    </div>
+    <div class="map-frame">
+      <iframe
+        title="Map of Uthiru, Nairobi, Kenya"
+        src="https://www.google.com/maps?q=Uthiru%2C%20Nairobi%2C%20Kenya&output=embed"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen>
+      </iframe>
+    </div>
+  </section>
+{% endblock %}

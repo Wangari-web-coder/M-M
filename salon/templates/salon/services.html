@@ -1,0 +1,32 @@
+{% extends "salon/base.html" %}
+
+{% block title %}M &amp;M Spa, Salon &amp; Barbershop | Services{% endblock %}
+
+{% block content %}
+  <section class="page-hero services-hero">
+    <div>
+      <p class="eyebrow">Services</p>
+      <h1>Hair, spa, nails, barbering, and event beauty in one place.</h1>
+      <p>Choose a service below, then book your appointment through the contact page.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <p class="eyebrow">Menu</p>
+      <h2>Spa, salon, and barbershop services</h2>
+    </div>
+    <div id="servicesApp" class="service-grid">
+      {% for service in services %}
+        <article class="service-card">
+          <img src="{{ service.image }}" alt="{{ service.alt }}">
+          <div>
+            <h3>{{ service.name }}</h3>
+            <p>{{ service.description }}</p>
+            <span>{{ service.price }}</span>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

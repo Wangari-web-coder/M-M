@@ -1,0 +1,262 @@
+{% extends "salon/base.html" %}
+
+{% block title %}M &amp;M Spa, Salon &amp; Barbershop | Staff{% endblock %}
+
+{% block content %}
+  <section class="page-hero staff-hero">
+    <div>
+      <p class="eyebrow">Staff dashboard</p>
+      <h1>Manage appointments, messages, and users.</h1>
+      <p>Review requests, verify contact messages, and open the full Django admin when deeper edits are needed.</p>
+    </div>
+  </section>
+
+  <section class="staff-section">
+    {% if messages %}
+      <div class="staff-alerts">
+        {% for message in messages %}
+          <p class="staff-alert {{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="staff-stats">
+      <article>
+        <span>Total appointments</span>
+        <strong>{{ appointment_count }}</strong>
+      </article>
+      <article>
+        <span>Pending appointments</span>
+        <strong>{{ pending_appointments }}</strong>
+      </article>
+      <article>
+        <span>Contact messages</span>
+        <strong>{{ message_count }}</strong>
+      </article>
+      <article>
+        <span>Pending messages</span>
+        <strong>{{ pending_messages }}</strong>
+      </article>
+      <article>
+        <span>Registered users</span>
+        <strong>{{ user_count }}</strong>
+      </article>
+    </div>
+
+    <div class="staff-toolbar">
+      <a class="button primary" href="/admin/">Open Django admin</a>
+    </div>
+
+    <section class="staff-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Appointments</p>
+          <h2>Booking requests</h2>
+        </div>
+      </div>
+      <div class="staff-table-wrap">
+        <table class="staff-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Service</th>
+              <th>Date</th>
+              <th>Staff</th>
+              <th>Time</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for appointment in appointments %}
+              <tr>
+                <td>{{ appointment.name }}</td>
+                <td>{{ appointment.phone }}</td>
+                <td>{{ appointment.get_service_display }}</td>
+                <td>{{ appointment.preferred_date }}</td>
+                <td>{{ appointment.staff_member|default:"-" }}</td>
+                <td>{{ appointment.appointment_time|time:"g:i A"|default:"-" }}</td>
+                <td>
+                  <span class="status-pill {% if appointment.confirmed %}verified{% else %}pending{% endif %}">
+                    {% if appointment.confirmed %}Confirmed{% else %}Pending{% endif %}
+                  </span>
+                </td>
+                <td>
+                  <form method="post" action="{% url 'staff_update' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="appointment_id" value="{{ appointment.id }}">
+                    {% if appointment.confirmed %}
+                      <input type="hidden" name="action" value="unconfirm_appointment">
+                      <button class="table-action" type="submit">Mark pending</button>
+                    {% else %}
+                      <input type="hidden" name="action" value="confirm_appointment">
+                      <button class="table-action" type="submit">Confirm</button>
+                    {% endif %}
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="8">No appointments yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="staff-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Availability</p>
+          <h2>Set service days, staff, and times</h2>
+        </div>
+      </div>
+      <form class="staff-form" method="post" action="{% url 'staff_update' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_availability">
+        <label>
+          Service
+          {{ availability_form.service }}
+        </label>
+        <label>
+          Staff member
+          {{ availability_form.staff_member }}
+        </label>
+        <label>
+          Available day
+          {{ availability_form.day_of_week }}
+        </label>
+        <label>
+          Time customer should come
+          {{ availability_form.appointment_time }}
+        </label>
+        <label class="staff-checkbox">
+          {{ availability_form.is_active }}
+          Active
+        </label>
+        <button class="button primary" type="submit">Add availability</button>
+      </form>
+      <div class="staff-table-wrap">
+        <table class="staff-table">
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Staff member</th>
+              <th>Day</th>
+              <th>Time</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for availability in availabilities %}
+              <tr>
+                <td>{{ availability.get_service_display }}</td>
+                <td>{{ availability.staff_member }}</td>
+                <td>{{ availability.get_day_of_week_display }}</td>
+                <td>{{ availability.appointment_time|time:"g:i A" }}</td>
+                <td>
+                  <span class="status-pill {% if availability.is_active %}verified{% else %}pending{% endif %}">
+                    {% if availability.is_active %}Active{% else %}Inactive{% endif %}
+                  </span>
+                </td>
+                <td>
+                  <form method="post" action="{% url 'staff_update' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_availability">
+                    <input type="hidden" name="availability_id" value="{{ availability.id }}">
+                    <button class="table-action" type="submit">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6">No availability has been set yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="staff-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Messages</p>
+          <h2>Contact messages</h2>
+        </div>
+      </div>
+      <div class="staff-table-wrap">
+        <table class="staff-table">
+          <thead>
+            <tr>
+              <th>Full name</th>
+              <th>Email</th>
+              <th>Message</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for contact_message in contact_messages %}
+              <tr>
+                <td>{{ contact_message.full_name }}</td>
+                <td>{{ contact_message.email }}</td>
+                <td>{{ contact_message.message }}</td>
+                <td>
+                  <span class="status-pill {{ contact_message.status }}">{{ contact_message.get_status_display }}</span>
+                </td>
+                <td>
+                  <form method="post" action="{% url 'staff_update' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="message_id" value="{{ contact_message.id }}">
+                    {% if contact_message.status == "verified" %}
+                      <input type="hidden" name="action" value="pending_message">
+                      <button class="table-action" type="submit">Mark pending</button>
+                    {% else %}
+                      <input type="hidden" name="action" value="verify_message">
+                      <button class="table-action" type="submit">Verify</button>
+                    {% endif %}
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5">No messages yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="staff-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Users</p>
+          <h2>Registered clients and staff</h2>
+        </div>
+      </div>
+      <div class="staff-table-wrap">
+        <table class="staff-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+              <tr>
+                <td>{{ user.get_full_name|default:user.username }}</td>
+                <td>{{ user.email|default:"-" }}</td>
+                <td>{{ user.profile.phone_number|default:"-" }}</td>
+                <td>{% if user.is_staff %}Staff{% else %}Client{% endif %}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4">No users yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+{% endblock %}
